@@ -1,4 +1,4 @@
-import api, { route } from '@forge/api';
+import { asUser, route } from '@forge/api';
 import { adfToText } from './core/audit.js';
 
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]*-\d+$/;
@@ -9,7 +9,7 @@ export function assertIssueKey(issueKey) {
 }
 
 async function jiraJson(path, options) {
-  const response = await api.asUser().requestJira(path, {
+  const response = await asUser().requestJira(path, {
     ...options,
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(options?.headers || {}) },
   });

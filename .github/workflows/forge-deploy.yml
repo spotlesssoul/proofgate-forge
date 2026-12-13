@@ -33,7 +33,9 @@ jobs:
       - name: Register app if manifest has no app id yet
         run: |
           if grep -q "REPLACE_WITH_FORGE_APP_ID" manifest.yml; then
-            printf 'ProofGate Studio\n' | npx forge register proofgate --accept-terms
+            npx forge developer-spaces create "ProofGate Studio" --non-interactive || true
+            npx forge developer-spaces list --non-interactive || true
+            npx forge register proofgate --non-interactive --accept-terms
           fi
           echo "Manifest app id line:"
           grep -E "^\s+id:" manifest.yml || true

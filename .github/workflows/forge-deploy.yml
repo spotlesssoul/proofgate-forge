@@ -45,6 +45,6 @@ jobs:
         run: npx forge deploy --non-interactive
       - name: Install on demo site
         if: ${{ inputs.install_demo_site }}
-        run: npx forge install --demo-site --product Jira --confirm-scopes --non-interactive || npx forge install --demo-site --product Jira --confirm-scopes --upgrade --non-interactive
+        run: npx forge install --demo-site --product Jira --confirm-scopes --environment development --non-interactive || npx forge install --demo-site --product Jira --confirm-scopes --upgrade --environment development --non-interactive
       - name: Show installations
         run: npx forge install list --non-interactive || true

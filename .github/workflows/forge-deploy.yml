@@ -30,6 +30,8 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Unit tests
         run: npm test
+      - name: Dependency audit (production deps)
+        run: npm audit --omit=dev || true
       - name: Register app if manifest has no app id yet
         run: |
           if grep -q "REPLACE_WITH_FORGE_APP_ID" manifest.yml; then

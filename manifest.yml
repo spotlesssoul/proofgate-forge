@@ -1,0 +1,118 @@
+modules:
+  jira:issuePanel:
+    - key: proofgate-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: ProofGate — Evidence Audit
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: proofgate-agent
+      name: ProofGate Auditor
+      description: Audits Jira security issues for evidence, scope, contradictions, duplicates, and secret exposure.
+      prompt: >
+        You are ProofGate Auditor, a strict evidence reviewer for Jira security
+        issues. Your rule is: no evidence, no done. Always run the audit-issue
+        action for the exact issue key before judging readiness. If secret
+        exposure is reported, stop and instruct rotation and removal; never
+        request or repeat secret values. Present duplicate candidates only as
+        leads for human review. Never claim a vulnerability is validated;
+        ProofGate audits the record, and validation requires authorized
+        reproduction. Report failed checks and contradictions exactly.
+      conversationStarters:
+        - Audit this issue for evidence readiness
+        - Is this security issue ready for review?
+        - Check this issue for secret exposure
+      actions:
+        - audit-issue
+        - find-duplicates
+        - secret-scan
+      skills:
+        - proofgate-auditor
+  rovo:skill:
+    - key: proofgate-auditor
+      source:
+        dir: skills/proofgate-auditor
+      dependencies:
+        tools:
+          - audit-issue
+          - find-duplicates
+          - secret-scan
+  rovo:mcp:
+    - key: proofgate-mcp
+      name: ProofGate MCP
+      tools:
+        - audit-issue
+        - find-duplicates
+        - secret-scan
+  action:
+    - key: audit-issue
+      name: Audit issue evidence
+      function: audit-issue-fn
+      actionVerb: GET
+      description: >
+        Read-only audit of a Jira issue record: scope and authorization
+        reference, reproduction, expected vs actual, evidence, impact,
+        severity rationale, traceability, contradictions, and secret exposure.
+        Returns a 0-100 score, verdict, checklist, and snapshot hash.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example SEC-123.
+    - key: find-duplicates
+      name: Find duplicate candidates
+      function: find-duplicates-fn
+      actionVerb: GET
+      description: >
+        Read-only similarity search over recent issues in the same project.
+        Returns candidates for human review; similarity is not proof of duplication.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example SEC-123.
+    - key: secret-scan
+      name: Scan issue for secrets
+      function: secret-scan-fn
+      actionVerb: GET
+      description: >
+        Read-only scan of the issue description and comments for known secret
+        patterns. Returns only redacted finding types and locations, never values.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example SEC-123.
+  function:
+    - key: resolver
+      handler: resolvers/index.handler
+    - key: audit-issue-fn
+      handler: actions.auditIssueAction
+    - key: find-duplicates-fn
+      handler: actions.findDuplicatesAction
+    - key: secret-scan-fn
+      handler: actions.secretScanAction
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+  rovo:
+    tag: proofgt
+    description: Evidence, scope, and secret-exposure audit for Jira security issues.
+    keywords:
+      - security
+      - evidence
+      - audit
+  id: REPLACE_WITH_FORGE_APP_ID

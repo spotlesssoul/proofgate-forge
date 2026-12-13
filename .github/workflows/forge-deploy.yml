@@ -35,7 +35,7 @@ jobs:
           if grep -q "REPLACE_WITH_FORGE_APP_ID" manifest.yml; then
             npx forge developer-spaces create "ProofGate Studio" --non-interactive || true
             npx forge developer-spaces list --non-interactive || true
-            npx forge register proofgate --non-interactive --accept-terms
+            npx forge register proofgate --non-interactive --accept-terms --developer-space-id c37837e1-d6e3-4199-b429-572812423a58
           fi
           echo "Manifest app id line:"
           grep -E "^\s+id:" manifest.yml || true

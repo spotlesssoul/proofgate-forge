@@ -1,0 +1,48 @@
+name: Forge deploy (ProofGate)
+
+# Manual only. Secrets required (repo Settings -> Secrets and variables -> Actions):
+#   FORGE_EMAIL     Atlassian account email
+#   FORGE_API_TOKEN Atlassian API token with scopes, app = Forge
+on:
+  workflow_dispatch:
+    inputs:
+      install_demo_site:
+        description: Also install/upgrade on the Forge demo site
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+      FORGE_DISABLE_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Unit tests
+        run: npm test
+      - name: Register app if manifest has no app id yet
+        run: |
+          if grep -q "REPLACE_WITH_FORGE_APP_ID" manifest.yml; then
+            npx forge register proofgate --non-interactive --accept-terms || npx forge register --non-interactive --accept-terms
+          fi
+          echo "Manifest app id line:"
+          grep -E "^\s+id:" manifest.yml || true
+      - name: Lint
+        run: npx forge lint
+      - name: Deploy
+        run: npx forge deploy --non-interactive
+      - name: Install on demo site
+        if: ${{ inputs.install_demo_site }}
+        run: npx forge install --demo-site --product Jira --confirm-scopes --non-interactive || npx forge install --demo-site --product Jira --confirm-scopes --upgrade --non-interactive
+      - name: Show installations
+        run: npx forge install list --non-interactive || true

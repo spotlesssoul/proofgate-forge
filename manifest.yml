@@ -52,10 +52,9 @@ modules:
       function: audit-issue-fn
       actionVerb: GET
       description: >
-        Read-only audit of a Jira issue record: scope and authorization
-        reference, reproduction, expected vs actual, evidence, impact,
-        severity rationale, traceability, contradictions, and secret exposure.
-        Returns a 0-100 score, verdict, checklist, and snapshot hash.
+        Read-only audit of a Jira issue record for scope, reproduction,
+        evidence, impact, contradictions, and secret exposure. Returns a
+        0-100 score, verdict, checklist, and snapshot hash.
       inputs:
         issueKey:
           title: Issue key
@@ -115,4 +114,4 @@ app:
       - security
       - evidence
       - audit
-  id: REPLACE_WITH_FORGE_APP_ID
+  id: ari:cloud:ecosystem::app/4c3fae6b-5e5b-41bb-82b9-5d6f2bbdcba1
